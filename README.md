@@ -1,43 +1,49 @@
 # Airbnb Prices in European Cities
 
-What factors drive Airbnb listing prices across European cities?
+## Project Overview
 
-## The question
+This project explores Airbnb listing prices across European cities and examines how listing characteristics and destination-related factors are associated with price.
 
-What factors drive Airbnb listing prices across European cities?
+## Research Question
 
-## The data
+What factors are associated with Airbnb listing prices across European cities?
 
-Two public Kaggle datasets: Airbnb Prices in European Cities and European Tour Destinations. The CSVs are **not included**.
+## Datasets
 
-## The method
+The analysis uses two public datasets:
 
-Exploratory analysis and a correlation heatmap in Python, relating price (`realSum`) to listing, host and location variables.
+- [Airbnb Prices in European Cities](https://www.kaggle.com/datasets/thedevastator/airbnb-prices-in-european-cities)
+- [European Tour Destinations Dataset](https://www.kaggle.com/datasets/faizadani/european-tour-destinations-dataset/data)
 
-## Main finding
+The datasets are not included in this repository. Download them from their original sources before running the notebook.
 
-Bedrooms, person capacity, and the attraction and restaurant indices correlate most positively with price.
+## Analysis
 
-## Tools used
+The notebook covers data preparation, cleaning, exploratory data analysis, visualizations, and an initial attempt at regression modelling.
 
-`Python`, `pandas`, `matplotlib`, `seaborn`
+The analysis examines Airbnb prices (`realSum`) in relation to listing characteristics, host and guest indicators, location measures, and destination information.
 
-## How to run / reproduce
+## Main Observations
 
-Download both Kaggle datasets, merge them into `merged_final22.csv` beside `analysis.ipynb`, then `pip install pandas matplotlib seaborn jupyter` and run the notebook.
+The exploratory analysis indicates positive associations between price and variables such as the number of bedrooms, guest capacity, and attraction and restaurant indices. These are associations observed in the data, not evidence of causation.
 
-## Contents
+## Tools
 
-- analysis.ipynb — the analysis notebook (outputs cleared, no local paths).
-- project-brief.pdf — a short visual summary of the project.
-- README.md — this file.
+- Python
+- pandas and NumPy
+- Matplotlib and Seaborn
+- Plotly
+- scikit-learn
 
-## Notes
+## Repository Contents
 
-- No raw datasets, exam papers, lecture material, or third-party work are included in this repository.
-- Where a dataset is public, the source is named above so you can download it yourself.
-- Anything not verifiable from the project material is marked **TODO**.
+- `analysis.ipynb` — the project notebook.
 
----
+## Running the Notebook
 
-Hamsa Hani Elassal · [github.com/Hamsa-Elasaal](https://github.com/Hamsa-Elasaal)
+1. Download both datasets from the sources linked above.
+2. Prepare the merged dataset using the structure expected by the notebook.
+3. Place the merged CSV file in the notebook's working directory.
+4. Install the required Python libraries and run the notebook.
+
+Note: The notebook currently expects a file named `merged_final22.csv`. The data files are not stored in this repository.
