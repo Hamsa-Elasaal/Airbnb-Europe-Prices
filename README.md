@@ -76,11 +76,11 @@ The script:
 - Reads and concatenates the weekday/weekend files.
 - Derives `city` and `day_type` from each source filename.
 - Normalizes city/destination names and enriches each listing with destination-level attributes.
-- Validates that the destination lookup is unique and that every Airbnb city has a match.
+- Validates that the destination lookup is unique and preserves every Airbnb listing with a left join. Unmatched destination cities are reported.
 - Preserves the tourism column names expected by the current notebook.
 - Writes `merged_final22.csv` to the repository root.
 
-If a city cannot be matched, the script stops and reports it rather than silently dropping rows or guessing a match. If the tourism dataset has duplicate destination names, it also stops for review.
+If a city cannot be matched, the script reports it and preserves the listing rows with missing destination-level fields. It does not invent destination data. If the tourism dataset has duplicate destination names, it also stops for review.
 
 ### 4. Run the analysis
 
@@ -113,6 +113,10 @@ airbnb-europe-prices/
 ├── README.md
 └── .gitignore
 ```
+
+## Data limitations
+
+The supplementary tourism dataset does not contain Amsterdam or Budapest, so destination-level attributes are missing for those cities after the left join. This is an explicit source limitation, not a reason to remove Airbnb listings. The destination description field also contains missing values in the source dataset. The modelling section therefore uses listing-level predictors and does not depend on destination metadata.
 
 ## Reproducibility note
 
