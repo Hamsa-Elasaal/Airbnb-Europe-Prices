@@ -110,8 +110,7 @@ airbnb-europe-prices/
 ├── analysis.ipynb
 ├── prepare_data.py
 ├── requirements.txt
-├── README.md
-└── .gitignore
+└── README.md
 ```
 
 ## Data limitations
