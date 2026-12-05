@@ -177,6 +177,10 @@ def main() -> None:
         raise RuntimeError("Some Airbnb listings did not receive destination metadata.")
     merged = merged.drop(columns=["_city_key", "_merge"])
 
+    # The old merged export carried an index-like column named Unmed..0;
+    # recreate it so the existing notebook's initial drop statement still runs.
+    merged.insert(0, "Unmed..0", range(len(merged)))
+
     # Keep the original notebook's expected tourism field names.
     merged.to_csv(args.output, index=False, encoding="utf-8-sig")
     print(f"Saved {args.output} with {len(merged):,} rows and {len(merged.columns)} columns.")
