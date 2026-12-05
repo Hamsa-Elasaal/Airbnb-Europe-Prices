@@ -9,9 +9,9 @@ Expected layout:
 Run:
   python prepare_data.py --airbnb-dir data/airbnb --destinations data/destinations.csv
 
-The destination enrichment is a many-to-one merge on normalized city/destination
-names. The script deliberately stops if destination names are ambiguous or if
-Airbnb cities cannot be matched; it never silently duplicates listing rows.
+The destination enrichment is a many-to-one left join on normalized
+city/destination names. Airbnb listing rows are preserved even when a city has
+no matching destination record; unmatched cities are reported, not fabricated.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ AIRBNB_REQUIRED = {
 }
 
 TOUR_COLUMNS = {
-    "Destination": "Destition",  # Retained for compatibility with the existing notebook.
+    "Destination": "Destination",
     "Region": "Region",
     "Country": "Country",
     "Category": "Category",
@@ -159,10 +159,11 @@ def main() -> None:
         set(airbnb.loc[~airbnb["_city_key"].isin(destinations["_city_key"]), "city"])
     )
     if unmatched:
-        raise ValueError(
-            "These Airbnb cities have no exact normalized match in the tourism "
-            f"dataset: {unmatched}. Add an explicit, reviewed city-name mapping "
-            "rather than guessing."
+        print(
+            "WARNING: destination metadata is unavailable for these Airbnb cities: "
+            f"{unmatched}. Their listing rows will be retained with missing "
+            "destination-level fields.",
+            file=sys.stderr,
         )
 
     merged = airbnb.merge(
@@ -173,19 +174,24 @@ def main() -> None:
         suffixes=("", "_destination"),
         indicator=True,
     )
-    if not (merged["_merge"] == "both").all():
-        raise RuntimeError("Some Airbnb listings did not receive destination metadata.")
+    unmatched_rows = int((merged["_merge"] == "left_only").sum())
+    print(f"Listings without destination metadata: {unmatched_rows:,}")
+    if len(merged) != len(airbnb):
+        raise RuntimeError(
+            "The merge changed the number of Airbnb listing rows; inspect destination keys."
+        )
     merged = merged.drop(columns=["_city_key", "_merge"])
 
     # The old merged export carried an index-like column named Unmed..0;
     # recreate it so the existing notebook's initial drop statement still runs.
     merged.insert(0, "Unmed..0", range(len(merged)))
 
-    # Keep the original notebook's expected tourism field names.
+    # Preserve the source tourism field names; the notebook standardizes them on load.
     merged.to_csv(args.output, index=False, encoding="utf-8-sig")
     print(f"Saved {args.output} with {len(merged):,} rows and {len(merged.columns)} columns.")
     print("Rows before/after merge:", len(airbnb), len(merged))
     print("Cities:", ", ".join(sorted(airbnb["city"].unique())))
+    print("Unmatched destination cities:", ", ".join(unmatched) if unmatched else "None")
 
 
 if __name__ == "__main__":
